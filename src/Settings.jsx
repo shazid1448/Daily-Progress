@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api, errorText, KEY, today } from './api';
+import { downloadReport } from './report';
 
 export default function Settings({ user, reload }) {
   const [message, setMessage] = useState('');
@@ -48,6 +49,10 @@ export default function Settings({ user, reload }) {
       <h1 className="text-2xl font-semibold">Settings</h1>
       <p role="status">{message}</p>
       <form className="card space-y-3" onSubmit={save}><input className="input" name="name" defaultValue={user.name} required /><button className="btn">Save name</button></form>
+      <div className="card space-y-3">
+        <p>Download your full progress history as a PDF.</p>
+        <button className="btn" onClick={() => downloadReport().catch((e) => setMessage(e.message))}>Download progress report</button>
+      </div>
       <div className="card space-y-3">
         <p>Get a daily alert for each timed task through your phone’s calendar. Download again after you change tasks.</p>
         <button className="btn" onClick={reminders}>Add reminders to calendar</button>
