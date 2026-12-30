@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Pencil, Trash2 } from 'lucide-react';
 import { api, errorText, today } from './api';
+import Picker from './Picker';
 import { HoldButton, SearchExpand } from './ui';
 import { time } from './tasks';
 
@@ -30,8 +31,8 @@ export default function Planner() {
       <h1 className="text-2xl font-semibold">Tasks</h1>
       <form key={editing?.id ?? `new-${count}`} onSubmit={save} className="card flex flex-wrap items-end gap-3">
         <label className="grow text-sm">Task name<input className="input" name="title" maxLength={150} required defaultValue={editing?.title} placeholder="IELTS Reading" /></label>
-        <label className="text-sm">Start date<input className="input" type="date" name="start_date" required defaultValue={editing?.start_date ?? today()} /></label>
-        <label className="text-sm">Start time<input className="input" type="time" name="start_time" defaultValue={editing?.start_time?.slice(0, 5) ?? ''} /></label>
+        <label className="text-sm">Start date<Picker type="date" name="start_date" defaultValue={editing?.start_date ?? today()} /></label>
+        <label className="text-sm">Start time<Picker type="time" name="start_time" defaultValue={editing?.start_time ?? ''} /></label>
         <button className="btn">{editing ? 'Save changes' : 'Add task'}</button>
         {editing && <button type="button" onClick={() => setEditing(null)}>Cancel</button>}
       </form>

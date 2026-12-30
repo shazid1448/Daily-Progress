@@ -54,3 +54,10 @@ input[type="checkbox"]:active:not(:disabled) { transform: scale(1.25, .8); }
   input, select, textarea { font-size: 16px !important; }
 }
 @media (prefers-reduced-motion: reduce) { .pill, .menu, .page, .toggle span { transition: none; animation: none; } }
+
+.dark { color-scheme: dark; }
+.picker { margin: auto; width: min(92vw, 22rem); border-radius: 24px; color: inherit; border: 1px solid var(--line); background: color-mix(in srgb, var(--base) 88%, transparent); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); box-shadow: 0 24px 60px rgb(10 5 40 / .45); }
+.picker[open] { animation: pop .22s ease-out; }
+.picker::backdrop { background: rgb(15 10 45 / .5); }
+@keyframes pop { from { opacity: 0; transform: scale(.92); } }
+.card label, .card input, .card select { min-width: 0; }

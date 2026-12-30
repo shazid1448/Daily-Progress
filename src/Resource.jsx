@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
 import { api, errorText, label, today } from './api';
+import Picker from './Picker';
 import { HoldButton } from './ui';
 export default function Resource({ table }) {
   const [fields, setFields] = useState([]);
@@ -38,7 +39,8 @@ export default function Resource({ table }) {
               : f.ref ? <select {...props}><option value="">Choose…</option>{refs[f.name]?.map((r) => <option key={r.id} value={r.id}>{r.name || r.title}</option>)}</select>
               : f.type === 'long' ? <textarea {...props} />
               : f.type === 'check' ? <input type="checkbox" className="ml-2" checked={!!values[f.name]} onChange={(e) => setForm({ ...form, [f.name]: e.target.checked })} />
-              : <input {...props} type={{ num: 'number', date: 'date', time: 'time' }[f.type] || 'text'} min={0} />}
+              : f.type === 'date' || f.type === 'time' ? <Picker type={f.type} name={f.name} value={values[f.name] ?? ''} onChange={(v) => setForm((old) => ({ ...old, [f.name]: v }))} />
+              : <input {...props} type={f.type === 'num' ? 'number' : 'text'} min={0} />}
           </label>;
         })}
         <div className="flex gap-2 items-end"><button className="btn">{form.id ? 'Save changes' : 'Add'}</button>{form.id && <button type="button" onClick={() => setForm({})}>Cancel</button>}</div>

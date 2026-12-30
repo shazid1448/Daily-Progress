@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, errorText, today } from './api';
+import Picker from './Picker';
 import { ProgressButton } from './ui';
 import { readRoutine, KEY_NAME } from './gemini';
 
@@ -67,7 +68,7 @@ export default function Routine() {
           <div key={t.id} className="flex items-center gap-2">
             <input type="checkbox" aria-label="Include" checked={t.use} onChange={(e) => change(t.id, { use: e.target.checked })} />
             <input className="input" aria-label="Task name" maxLength={150} value={t.title} onChange={(e) => change(t.id, { title: e.target.value })} />
-            <input className="input !w-32" type="time" aria-label="Start time" value={t.start_time} onChange={(e) => change(t.id, { start_time: e.target.value })} />
+            <div className="shrink-0"><Picker type="time" value={t.start_time} onChange={(v) => change(t.id, { start_time: v })} /></div>
           </div>
         ))}
         <ProgressButton progress={progress} onClick={add}>Add selected tasks</ProgressButton>
