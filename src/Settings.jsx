@@ -15,6 +15,23 @@ export default function Settings({ user, reload }) {
     link.click();
     URL.revokeObjectURL(link.href);
   }
+  function reminders() {
+    const tasks = JSON.parse(localStorage.getItem(KEY) || '{}').tracker?.filter((t) => t.start_time) ?? [];
+    if (!tasks.length) return setMessage('Add a start time to a task first.');
+    const stamp = new Date().toISOString().replace(/[-:]|\.\d{3}/g, '');
+    const events = tasks.flatMap((t) => {
+      const title = t.title.replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, ' ');
+      const date = (t.start_date > today() ? t.start_date : today()).replaceAll('-', '');
+      return ['BEGIN:VEVENT', `UID:task-${t.id}@daily-progress`, `DTSTAMP:${stamp}`, `DTSTART:${date}T${t.start_time.slice(0, 5).replace(':', '')}00`,
+        'DURATION:PT15M', 'RRULE:FREQ=DAILY', `SUMMARY:${title}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${title}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT'];
+    });
+    const text = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Daily Progress//EN', ...events, 'END:VCALENDAR'].join('\r\n');
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([text], { type: 'text/calendar' }));
+    link.download = 'daily-progress-reminders.ics';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
   async function restore(e) {
     const file = e.target.files[0];
     e.target.value = '';
@@ -31,6 +48,10 @@ export default function Settings({ user, reload }) {
       <h1 className="text-2xl font-semibold">Settings</h1>
       <p role="status">{message}</p>
       <form className="card space-y-3" onSubmit={save}><input className="input" name="name" defaultValue={user.name} required /><button className="btn">Save name</button></form>
+      <div className="card space-y-3">
+        <p>Get a daily alert for each timed task through your phone’s calendar. Download again after you change tasks.</p>
+        <button className="btn" onClick={reminders}>Add reminders to calendar</button>
+      </div>
       <div className="card space-y-3">
         <p>Your data is stored only in this browser. Download a backup regularly.</p>
         <button className="btn" onClick={backup}>Download backup</button>
