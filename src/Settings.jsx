@@ -23,7 +23,7 @@ export default function Settings({ user, reload }) {
       const title = t.title.replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, ' ');
       const date = (t.start_date > today() ? t.start_date : today()).replaceAll('-', '');
       return ['BEGIN:VEVENT', `UID:task-${t.id}@daily-progress`, `DTSTAMP:${stamp}`, `DTSTART:${date}T${t.start_time.slice(0, 5).replace(':', '')}00`,
-        'DURATION:PT15M', 'RRULE:FREQ=DAILY', `SUMMARY:${title}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${title}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT'];
+        'DURATION:PT15M', 'RRULE:FREQ=DAILY', `SUMMARY:${title}`, ...['-PT15M', 'PT0M'].flatMap((when) => ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${title}`, `TRIGGER:${when}`, 'END:VALARM']), 'END:VEVENT'];
     });
     const text = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Daily Progress//EN', ...events, 'END:VCALENDAR'].join('\r\n');
     const link = document.createElement('a');
