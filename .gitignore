@@ -1,0 +1,4 @@
+node_modules/
+dist/
+.env
+daily-progress-*.json
