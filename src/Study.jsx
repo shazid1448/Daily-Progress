@@ -19,25 +19,10 @@ function useClock(key) {
   };
 }
 const show = (seconds) => [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60].map((n) => String(n).padStart(2, '0')).join(':');
-// Hands show the time left; the ring empties as the countdown runs.
-function Analog({ left, total }) {
-  const hand = (turn, length, width, color) => <line x1="100" y1="100" x2="100" y2={100 - length} stroke={color} strokeWidth={width} strokeLinecap="round" transform={`rotate(${turn * 360} 100 100)`} />;
-  return (
-    <svg viewBox="0 0 200 200" className="mx-auto w-56 max-w-full" role="img" aria-label={`${show(left)} left`}>
-      <circle cx="100" cy="100" r="94" fill="currentColor" fillOpacity=".06" stroke="currentColor" strokeOpacity=".2" strokeWidth="6" />
-      <circle cx="100" cy="100" r="94" fill="none" stroke="#8b5cf6" strokeWidth="6" pathLength="100" strokeDasharray={`${(left / total) * 100} 100`} transform="rotate(-90 100 100)" />
-      {[...Array(60)].map((_, i) => <line key={i} x1="100" y1="14" x2="100" y2={i % 5 ? 18 : 24} stroke="currentColor" strokeOpacity={i % 5 ? 0.35 : 0.9} strokeWidth={i % 5 ? 1 : 2.5} transform={`rotate(${i * 6} 100 100)`} />)}
-      {hand((left % 3600) / 3600, 56, 5, 'currentColor')}
-      {hand((left % 60) / 60, 70, 2, '#f472b6')}
-      <circle cx="100" cy="100" r="6" fill="#8b5cf6" />
-    </svg>
-  );
-}
-const Face = ({ title, value, dial, clock, onStart, children }) => (
+const Face = ({ title, value, clock, onStart, children }) => (
   <div className="w-full shrink-0 snap-center space-y-4 p-4 text-center">
     <h2 className="font-semibold">{title}</h2>
-    {dial}
-    <p className={dial ? 'text-lg tabular-nums opacity-70' : 'mx-auto max-w-sm rounded-2xl bg-black/35 py-6 font-mono text-5xl font-bold tabular-nums text-emerald-300 sm:text-6xl'}>{value}</p>
+    <p className="text-5xl font-bold tabular-nums sm:text-7xl">{value}</p>
     {children}
     <div className="flex justify-center gap-3">
       <button className="btn min-w-28" onClick={clock.running ? clock.pause : onStart}>{clock.running ? 'Pause' : 'Start'}</button>
@@ -87,13 +72,12 @@ export default function Study() {
 
   return (
     <div className="space-y-8">
-      <Resource table="subjects" />
       <section className="card !p-0">
         <div className="flex justify-center gap-2 pt-3">
           {['Timer', 'Stopwatch'].map((name, i) => <button key={name} className={`rounded-full px-4 py-1.5 ${page === i ? 'bg-violet-500 text-white' : ''}`} onClick={() => go(i)}>{name}</button>)}
         </div>
         <div ref={slider} className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" onScroll={(e) => setPage(Math.round(e.target.scrollLeft / e.target.clientWidth))}>
-          <Face title={left === 0 ? 'Time’s up!' : 'Countdown'} value={show(left)} dial={<Analog left={left} total={minutes * 60} />} clock={timer} onStart={startTimer}>
+          <Face title={left === 0 ? 'Time’s up!' : 'Countdown'} value={show(left)} clock={timer} onStart={startTimer}>
             <div className="flex flex-wrap items-center justify-center gap-2">
               {[25, 45, 60].map((n) => <button key={n} className={`glass px-3 py-1 ${minutes === n ? 'ring-2 ring-violet-400' : ''}`} onClick={() => choose(n)}>{n} min</button>)}
               <input key={minutes} className="input !w-20" type="number" inputMode="numeric" min={1} max={600} aria-label="Custom minutes" defaultValue={minutes} onBlur={(e) => Number(e.target.value) !== minutes && choose(e.target.value)} />
@@ -102,6 +86,7 @@ export default function Study() {
           <Face title="Stopwatch" value={show(Math.floor(watch.elapsed / 1000))} clock={watch} onStart={watch.start} />
         </div>
       </section>
+      <Resource table="subjects" />
     </div>
   );
 }

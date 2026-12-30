@@ -4,7 +4,7 @@ import { KEY, today } from './api';
 export async function downloadReport() {
   const db = JSON.parse(localStorage.getItem(KEY) || '{}');
   const tasks = db.tracker ?? [], done = db.done ?? [], tables = db.tables ?? {};
-  if (!tasks.length && !tables.habits?.length && !tables.study_sessions?.length) throw new Error('There is no progress to report yet.');
+  if (!tasks.length && !tables.habits?.length) throw new Error('There is no progress to report yet.');
   const { jsPDF } = await import('jspdf');
   const pdf = new jsPDF();
   const canvas = Object.assign(document.createElement('canvas'), { width: 1240, height: 1754 });
@@ -54,13 +54,6 @@ export async function downloadReport() {
   if (tables.habits?.length) {
     heading('Habits');
     tables.habits.forEach((h) => row([h.name, `${(tables.habit_logs ?? []).filter((l) => l.habit_id === h.id).length} days`]));
-  }
-  if (tables.subjects?.length) {
-    heading('Study time');
-    tables.subjects.forEach((s) => {
-      const minutes = (tables.study_sessions ?? []).filter((x) => x.subject_id === s.id).reduce((a, x) => a + x.minutes, 0);
-      row([s.name, `${(minutes / 60).toFixed(1)} hours`]);
-    });
   }
   flush();
   pdf.save(`progress-report-${today()}.pdf`);
