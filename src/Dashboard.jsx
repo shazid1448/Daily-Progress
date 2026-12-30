@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pencil, Trash2 } from 'lucide-react';
 import { api, errorText, today } from './api';
+import { HoldButton, Skeleton } from './ui';
 import { time, addDays } from './tasks';
 import { useNavigate, Link } from 'react-router-dom';
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
@@ -33,7 +34,7 @@ export default function Dashboard() {
   const [y, m] = month.split('-').map(Number);
   const days = [...Array(new Date(y, m, 0).getDate())].map((_, i) => `${month}-${String(i + 1).padStart(2, '0')}`);
   const move = (n) => setMonth(new Date(y, m - 1 + n, 1).toLocaleDateString('en-CA').slice(0, 7));
-  if (!data) return <p>{error || 'Loading…'}</p>;
+  if (!data) return error ? <p>{error}</p> : <Skeleton />;
   const ticked = new Set(data.done.map((d) => `${d.task_id}|${d.completion_date}`));
 
   const recentTicks = new Set(recent.done.map((d) => `${d.task_id}|${d.completion_date}`));
@@ -123,7 +124,7 @@ export default function Dashboard() {
                         <div className="flex items-center gap-1">
                           <span className="flex-1 break-words font-medium">{t.title} <span className="text-indigo-500">{time(t.start_time)}</span></span>
                           <button aria-label={`Edit ${t.title}`} onClick={() => navigate('/tasks', { state: { edit: t } })}><Pencil size={15} /></button>
-                          <button aria-label={`Delete ${t.title}`} onClick={() => confirm(`Delete "${t.title}" and all its ticks?`) && run(() => api.delete(`/tracker/${t.id}`))}><Trash2 size={15} /></button>
+                          <HoldButton label={`delete ${t.title}`} onConfirm={() => run(() => api.delete(`/tracker/${t.id}`))}><Trash2 size={15} /></HoldButton>
                         </div>
                         <p className="text-xs text-slate-500">{done}/{active.length} days, {active.length ? Math.round(done / active.length * 100) : 0}%</p>
                       </th>

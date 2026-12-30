@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Pencil, Trash2 } from 'lucide-react';
 import { api, errorText, today } from './api';
+import { HoldButton, SearchExpand } from './ui';
 import { time } from './tasks';
 
 export default function Planner() {
@@ -9,6 +10,7 @@ export default function Planner() {
   const [editing, setEditing] = useState(useLocation().state?.edit ?? null);
   const [count, setCount] = useState(0);
   const [error, setError] = useState('');
+  const [search, setSearch] = useState('');
   const load = () => api.get('/tracker', { params: { month: today().slice(0, 7), today: today() } }).then((r) => setTasks(r.data.tasks));
   useEffect(() => { load().catch((e) => setError(errorText(e))); }, []);
   async function run(action) {
@@ -35,11 +37,12 @@ export default function Planner() {
       </form>
       {error && <p role="alert" className="text-red-500">{error}</p>}
       {tasks.length === 0 && <p>No tasks yet.</p>}
-      {tasks.map((t) => (
+      <SearchExpand value={search} onChange={setSearch} />
+      {tasks.filter((t) => t.title.toLowerCase().includes(search.toLowerCase())).map((t) => (
         <div key={t.id} className="card flex items-center gap-3">
           <p className="flex-1 break-words">{t.title} <span className="text-violet-600 dark:text-violet-300">{time(t.start_time)}</span></p>
           <button aria-label={`Edit ${t.title}`} onClick={() => setEditing(t)}><Pencil size={17} /></button>
-          <button aria-label={`Delete ${t.title}`} onClick={() => confirm(`Delete "${t.title}" and all its ticks?`) && run(() => api.delete(`/tracker/${t.id}`))}><Trash2 size={17} /></button>
+          <HoldButton label={`delete ${t.title}`} onConfirm={() => run(() => api.delete(`/tracker/${t.id}`))}><Trash2 size={17} /></HoldButton>
         </div>
       ))}
     </div>

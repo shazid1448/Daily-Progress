@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
 import { api, errorText, label, today } from './api';
+import { HoldButton } from './ui';
 export default function Resource({ table }) {
   const [fields, setFields] = useState([]);
   const [rows, setRows] = useState([]);
@@ -49,7 +50,7 @@ export default function Resource({ table }) {
         <article key={r.id} className="card flex gap-3">
           <dl className="flex flex-1 flex-wrap gap-x-6 gap-y-1">{fields.map((f) => <div key={f.name}><dt className="text-xs text-slate-500">{label(f.name)}</dt><dd className="whitespace-pre-wrap break-words">{show(f, r[f.name]) ?? 'None'}</dd></div>)}</dl>
           <button aria-label="Edit" onClick={() => setForm(r)}><Pencil size={17} /></button>
-          <button aria-label="Delete" onClick={() => run(() => api.delete(`/data/${table}/${r.id}`))}><Trash2 size={17} /></button>
+          <HoldButton label="delete" onConfirm={() => run(() => api.delete(`/data/${table}/${r.id}`))}><Trash2 size={17} /></HoldButton>
         </article>
       ))}
     </section>
