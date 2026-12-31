@@ -8,6 +8,7 @@ const spec = {
   study_sessions: 'subject_id:@subjects! study_date:date! minutes:num!',
   goals: 'title:text! start_date:date term:short|long deadline:date progress:num status:active|completed|paused',
   milestones: 'goal_id:@goals! title:text! done:check',
+  notes: 'title:text! subject:text tag:Note|Important|Formula|Vocabulary|Question|Exam pinned:check body:long! updated:date',
   events: 'title:text! event_date:date! event_time:time important:check',
   journal_entries: 'entry_date:date! mood:Great|Good|Okay|Low notes:long achievements:long learned:long problems:long tomorrow:long',
 };

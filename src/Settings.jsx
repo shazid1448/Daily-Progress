@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { api, errorText, KEY, today } from './api';
 import { downloadReport } from './report';
+import { downloadNotes } from './notesPdf';
 
 export default function Settings({ user, reload }) {
   const [message, setMessage] = useState('');
@@ -52,6 +53,10 @@ export default function Settings({ user, reload }) {
       <div className="card space-y-3">
         <p>Download your full progress history as a PDF.</p>
         <button className="btn" onClick={() => downloadReport().catch((e) => setMessage(e.message))}>Download progress report</button>
+      </div>
+      <div className="card space-y-3">
+        <p>Download all your notes as a PDF.</p>
+        <button className="btn" onClick={() => downloadNotes().catch((e) => setMessage(e.message))}>Download notes</button>
       </div>
       <div className="card space-y-3">
         <p>Get a daily alert for each timed task through your phone’s calendar. Download again after you change tasks.</p>

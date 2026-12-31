@@ -13,11 +13,12 @@ import Routine from './Routine';
 import Clock from './Clock';
 import Study from './Study';
 import Goals from './Goals';
+import Notes from './Notes';
 import './index.css';
 
 const items = [['/', 'Home', LayoutDashboard], ['/tasks', 'Tasks', CheckSquare], ['/events', 'Calendar', Calendar], ['/upload', 'Upload', Upload],
-  ['/study', 'Study', BookOpen], ['/goals', 'Goals', Target], ['/journal', 'Journal', NotebookPen], ['/settings', 'Settings', Cog]];
-const tables = { '/journal': ['journal_entries'] };
+  ['/study', 'Study', BookOpen], ['/goals', 'Goals', Target], ['/notes', 'Notes', NotebookPen], ['/settings', 'Settings', Cog]];
+const tables = { };
 
 function App() {
   const { pathname } = useLocation();
@@ -44,6 +45,7 @@ function App() {
             <Route path="/upload" element={<Routine />} />
             <Route path="/study" element={<Study />} />
             <Route path="/goals" element={<Goals />} />
+            <Route path="/notes" element={<Notes />} />
             <Route path="/settings" element={<Settings user={user} reload={load} />} />
             {Object.entries(tables).map(([to, list]) => <Route key={to} path={to} element={<div key={to} className="space-y-10">{list.map((t) => <Resource key={t} table={t} />)}</div>} />)}
             <Route path="*" element={<Navigate to="/" />} />
