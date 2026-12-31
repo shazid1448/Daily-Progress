@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes, Navigate, useLocation } from 'react-router-dom';
-import { LayoutDashboard, CheckSquare, Repeat, BookOpen, Target, Calendar, NotebookPen, Settings as Cog, Upload } from 'lucide-react';
+import { LayoutDashboard, CheckSquare, BookOpen, Target, Calendar, NotebookPen, Settings as Cog, Upload } from 'lucide-react';
 import { api } from './api';
 import { Nav } from './ui';
 import Dashboard from './Dashboard';
@@ -12,11 +12,12 @@ import CalendarView from './CalendarView';
 import Routine from './Routine';
 import Clock from './Clock';
 import Study from './Study';
+import Goals from './Goals';
 import './index.css';
 
 const items = [['/', 'Home', LayoutDashboard], ['/tasks', 'Tasks', CheckSquare], ['/events', 'Calendar', Calendar], ['/upload', 'Upload', Upload],
-  ['/habits', 'Habits', Repeat], ['/study', 'Study', BookOpen], ['/goals', 'Goals', Target], ['/journal', 'Journal', NotebookPen], ['/settings', 'Settings', Cog]];
-const tables = { '/habits': ['habits', 'habit_logs'], '/goals': ['goals', 'milestones'], '/journal': ['journal_entries'] };
+  ['/study', 'Study', BookOpen], ['/goals', 'Goals', Target], ['/journal', 'Journal', NotebookPen], ['/settings', 'Settings', Cog]];
+const tables = { '/journal': ['journal_entries'] };
 
 function App() {
   const { pathname } = useLocation();
@@ -42,6 +43,7 @@ function App() {
             <Route path="/events" element={<CalendarView />} />
             <Route path="/upload" element={<Routine />} />
             <Route path="/study" element={<Study />} />
+            <Route path="/goals" element={<Goals />} />
             <Route path="/settings" element={<Settings user={user} reload={load} />} />
             {Object.entries(tables).map(([to, list]) => <Route key={to} path={to} element={<div key={to} className="space-y-10">{list.map((t) => <Resource key={t} table={t} />)}</div>} />)}
             <Route path="*" element={<Navigate to="/" />} />
