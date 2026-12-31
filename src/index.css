@@ -82,3 +82,15 @@ textarea.input { border-radius: 20px; }
 
 select option { color: #fff; background-color: #25213f; }
 :root:not(.dark) select option { color: #1e293b; background-color: #fff; }
+
+/* Keep floating panels readable */
+.menu.glass {
+  background-color: color-mix(in srgb, var(--base) 96%, transparent);
+}
+.bottom-nav.glass {
+  background-color: color-mix(in srgb, var(--base) 78%, transparent);
+}
+
+.picker {
+  background-color: color-mix(in srgb, var(--base) 96%, transparent);
+}
