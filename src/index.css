@@ -79,3 +79,6 @@ textarea.input { border-radius: 20px; }
 .pill.dragging { z-index: 10; background: rgb(255 255 255 / .08); backdrop-filter: brightness(1.25) saturate(220%); -webkit-backdrop-filter: brightness(1.25) saturate(220%);
   transition: transform .15s, left .06s linear; }
 @media (max-width: 767px) { .tabs { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } }
+
+select option { color: #fff; background-color: #25213f; }
+:root:not(.dark) select option { color: #1e293b; background-color: #fff; }
