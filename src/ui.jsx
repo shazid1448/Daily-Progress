@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Search, MoreHorizontal } from 'lucide-react';
 
 // 9. Hold to confirm
@@ -47,10 +47,36 @@ export function Nav({ items, children }) {
   const box = useRef();
   const [pill, setPill] = useState(null);
   const [menu, setMenu] = useState(false);
+  const [drag, setDrag] = useState(null);
+  const press = useRef(null);
+  const dragged = useRef(false);
+  const navigate = useNavigate();
+  // Phone only: drag the glass bubble along the tab bar and let go on a tab.
+  const down = (e) => { dragged.current = false; if (window.innerWidth < 768 && pill) press.current = { from: e.clientX, last: e.clientX }; };
+  const move = (e) => {
+    const p = press.current;
+    if (!p || (!dragged.current && Math.abs(e.clientX - p.from) < 8)) return;
+    dragged.current = true;
+    box.current.setPointerCapture(e.pointerId);
+    const r = box.current.getBoundingClientRect();
+    const slot = r.width / 5;
+    setDrag({ left: Math.min(r.width - slot, Math.max(0, e.clientX - r.left - slot / 2)), width: slot, stretch: Math.min(.35, Math.abs(e.clientX - p.last) / 40) });
+    p.last = e.clientX;
+  };
+  const up = (e) => {
+    press.current = null;
+    setDrag(null);
+    if (!dragged.current || e.type === 'pointercancel') return;
+    const r = box.current.getBoundingClientRect();
+    const i = Math.min(4, Math.max(0, Math.floor((e.clientX - r.left) / (r.width / 5))));
+    if (i === 4) setMenu(true);
+    else navigate(items[i][0]);
+  };
   useLayoutEffect(() => {
     const place = () => {
       const a = box.current.querySelector('[aria-current="page"]');
-      setPill(a?.offsetParent ? { top: a.offsetTop, left: a.offsetLeft, width: a.offsetWidth, height: a.offsetHeight } : null);
+      const target = a?.offsetParent ? a : box.current.querySelector('[aria-expanded]');
+      setPill(target?.offsetParent ? { top: target.offsetTop, left: target.offsetLeft, width: target.offsetWidth, height: target.offsetHeight } : null);
     };
     place();
     setMenu(false);
@@ -58,15 +84,16 @@ export function Nav({ items, children }) {
     return () => window.removeEventListener('resize', place);
   }, [pathname]);
   const link = ([to, name, Icon], i) => (
-    <NavLink key={to} to={to} end className={`relative flex flex-col items-center gap-1 rounded-xl px-2 py-2 text-[11px] md:flex-row md:gap-3 md:px-3 md:text-base ${i > 3 ? 'max-md:hidden' : 'max-md:flex-1'}`}>
+    <NavLink key={to} to={to} end draggable={false} className={`relative flex flex-col items-center gap-1 rounded-xl px-2 py-2 text-[11px] md:flex-row md:gap-3 md:px-3 md:text-base ${i > 3 ? 'max-md:hidden' : 'max-md:flex-1'}`}>
       <Icon size={19} />{name}
     </NavLink>
   );
   return (
     <nav className="glass bottom-nav z-30 flex p-2 md:sticky md:top-3 md:m-3 md:mr-0 md:h-fit md:w-56 md:shrink-0 md:flex-col md:p-3">
       <strong className="mb-3 hidden px-3 py-2 text-lg md:block">Daily Progress</strong>
-      <div ref={box} className="relative flex w-full md:flex-col">
-        {pill && <span className="pill" style={pill} />}
+      <div ref={box} className="tabs relative flex w-full md:flex-col" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+        onClickCapture={(e) => { if (dragged.current) { e.preventDefault(); e.stopPropagation(); dragged.current = false; } }}>
+        {pill && <span className={`pill ${drag ? 'dragging' : ''}`} style={drag ? { ...pill, left: drag.left, width: drag.width, transform: `scale(${1.2 + drag.stretch}, ${1.3 - drag.stretch / 2})` } : pill} />}
         {items.map(link)}
         <button className="relative flex flex-1 flex-col items-center gap-1 py-2 text-[11px] md:hidden" aria-expanded={menu} onClick={() => setMenu(!menu)}><MoreHorizontal size={19} />More</button>
       </div>

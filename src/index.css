@@ -61,3 +61,21 @@ input[type="checkbox"]:active:not(:disabled) { transform: scale(1.25, .8); }
 .picker::backdrop { background: rgb(15 10 45 / .5); }
 @keyframes pop { from { opacity: 0; transform: scale(.92); } }
 .card label, .card input, .card select { min-width: 0; }
+
+/* Liquid glass */
+.glass, .card, .picker { background-color: transparent; background-image: linear-gradient(135deg, rgb(255 255 255 / .22), rgb(255 255 255 / .04) 45%, rgb(255 255 255 / .12));
+  border: 1px solid rgb(255 255 255 / .22); border-radius: 28px; backdrop-filter: blur(14px) saturate(180%); -webkit-backdrop-filter: blur(14px) saturate(180%);
+  box-shadow: inset 1px 1px 1px rgb(255 255 255 / .55), inset -1px -1px 1px rgb(255 255 255 / .2), inset 0 0 18px rgb(255 255 255 / .07), var(--shadow); }
+:root:not(.dark) .glass, :root:not(.dark) .card { background-color: rgb(255 255 255 / .35); }
+.picker { background-color: color-mix(in srgb, var(--base) 82%, transparent); }
+.btn, .input { border-radius: 999px; box-shadow: inset 1px 1px 1px rgb(255 255 255 / .5), inset -1px -1px 1px rgb(255 255 255 / .2), 0 6px 18px rgb(20 10 60 / .18); }
+textarea.input { border-radius: 20px; }
+.btn { transition: transform .3s cubic-bezier(.3,1.8,.5,1); }
+.btn:active { transform: scale(1.08, .92); }
+.bottom-nav { border-radius: 999px; }
+@media (min-width: 768px) { .bottom-nav { border-radius: 30px; } }
+.pill { border-radius: 999px; background: linear-gradient(135deg, rgb(255 255 255 / .3), rgb(139 92 246 / .3) 50%, rgb(56 189 248 / .3));
+  box-shadow: inset 1px 1px 2px rgb(255 255 255 / .75), inset -1px -1px 2px rgb(125 211 252 / .6), inset 0 0 10px rgb(244 114 182 / .3); }
+.pill.dragging { z-index: 10; background: rgb(255 255 255 / .08); backdrop-filter: brightness(1.25) saturate(220%); -webkit-backdrop-filter: brightness(1.25) saturate(220%);
+  transition: transform .15s, left .06s linear; }
+@media (max-width: 767px) { .tabs { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } }
